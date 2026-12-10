@@ -152,6 +152,9 @@ body {
   padding: 0.55rem 0.9rem;
   border-radius: var(--radius-sm);
   cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
   transition: background-color var(--transition), color var(--transition);
 }
 

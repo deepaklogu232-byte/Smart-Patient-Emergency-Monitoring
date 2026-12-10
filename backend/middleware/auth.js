@@ -1,5 +1,5 @@
 /**
- * utils/auth.js
+ * backend/middleware/auth.js
  * -----------------------------------------------------------------------------
  * Secure staff password hashing (scrypt), HMAC-signed HttpOnly session cookies,
  * SQLite-backed session lookup/revocation, and Role-Based Access Control (RBAC).
@@ -7,7 +7,7 @@
  */
 
 const crypto = require('node:crypto');
-const { db } = require('../db/database');
+const { db } = require('../database');
 const { SESSION_SECRET, SESSION_TTL_HOURS, IS_PRODUCTION } = require('../config/env');
 
 const SESSION_COOKIE_NAME = 'hms_staff_session';

@@ -14,7 +14,7 @@
  */
 
 const express = require('express');
-const { db } = require('../db/database');
+const { db } = require('../database');
 const { cleanString } = require('../utils/validators');
 const {
   VALID_STAFF_ROLES,
@@ -25,7 +25,7 @@ const {
   getAuthenticatedStaffUser,
   requireAuth,
   requireRole
-} = require('../utils/auth');
+} = require('../middleware/auth');
 
 const router = express.Router();
 

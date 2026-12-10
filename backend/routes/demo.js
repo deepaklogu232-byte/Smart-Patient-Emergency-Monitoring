@@ -9,9 +9,9 @@
  */
 
 const express = require('express');
-const { loadDemoData, clearDemoData } = require('../db/database');
+const { loadDemoData, clearDemoData } = require('../database');
 const { broadcastEvent } = require('../utils/eventBus');
-const { requireAuth, requireRole } = require('../utils/auth');
+const { requireAuth, requireRole } = require('../middleware/auth');
 
 const router = express.Router();
 router.use(requireAuth, requireRole('admin'));

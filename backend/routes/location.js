@@ -9,10 +9,10 @@
  */
 
 const express = require('express');
-const { db } = require('../db/database');
+const { db } = require('../database');
 const { validateLocationPayload } = require('../utils/validators');
 const { broadcastEvent } = require('../utils/eventBus');
-const { requireAuth } = require('../utils/auth');
+const { requireAuth } = require('../middleware/auth');
 
 const router = express.Router();
 router.use(requireAuth);

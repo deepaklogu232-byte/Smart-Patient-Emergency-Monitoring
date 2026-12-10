@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Location Map — Smart Patient Emergency Monitoring &amp; HMS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body data-page="location">
+  <div class="demo-banner" role="note">
+    <strong>College Mini-Project Prototype:</strong> Sensor inputs are <strong>not a medical diagnosis</strong> and do not replace professional medical evaluation or emergency services. Simulation test data is clearly tagged <strong>[SIMULATION MODE]</strong>.
+  </div>
+
+  <header class="site-header">
+    <div class="nav-container">
+      <a class="brand" href="/dashboard.html" aria-label="Smart Patient Emergency Monitoring Home">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">BlueCrest Medical Center</span>
+          <span class="brand-subtitle">Smart Patient Emergency Monitoring (Pico W)</span>
+        </div>
+      </a>
+
+      <button type="button" class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle navigation menu" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 6h18M3 12h18M3 18h18" />
+        </svg>
+        <span>Menu</span>
+      </button>
+
+      <nav class="nav-links" id="mainNav" aria-label="Primary Navigation">
+        <a class="nav-btn" href="/dashboard.html">Dashboard</a>
+        <a class="nav-btn" href="/patients.html">Patients</a>
+        <a class="nav-btn" href="/emergency.html">Emergency Alerts</a>
+        <a class="nav-btn active" href="/location.html">Location Map</a>
+        <a class="nav-btn" href="/dashboard.html#devicesSection">RP2040 Devices</a>
+        <a class="nav-btn is-hidden" id="navStaffBtn" href="/dashboard.html#staffSection">Staff &amp; RBAC</a>
+      </nav>
+
+      <div class="user-bar is-hidden" id="staffUserBar">
+        <span id="currentStaffName" style="font-size:0.86rem; font-weight:600; color:var(--blue-950);"></span>
+        <span class="role-badge" id="currentStaffRole"></span>
+        <button type="button" class="btn btn-secondary btn-sm" id="logoutBtn">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content is-hidden" id="appWorkspace">
+    <!-- ===================================================================
+         MODULE 5: LOCATION MANAGEMENT (NO GPS MODULE ON PICO W)
+         =================================================================== -->
+    <section id="view-location" class="view-section active" aria-labelledby="locationHeading">
+      <div class="section-header">
+        <div>
+          <h2 id="locationHeading">Location Management</h2>
+          <p>Registered permanent addresses and consented smartphone/browser locations (Pico W has no GPS module).</p>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="refreshLocationBtn">Refresh Locations</button>
+      </div>
+
+      <div class="disclaimer-box" role="note">
+        <strong>Location Transparency:</strong> Because the Raspberry Pi Pico W does <strong>not</strong> include a GPS module, coordinates are never invented. <strong>Registered Address</strong> and <strong>Live Shared Location</strong> (shared only with explicit browser/smartphone consent) are displayed separately below.
+      </div>
+
+      <div class="monitor-layout">
+        <div class="card">
+          <div class="card-title-row">
+            <h3>Interactive Map (Consented Shared Locations Only)</h3>
+            <span class="contact-label">Blue = Normal | Red = Emergency</span>
+          </div>
+          <div id="patientMapContainer" class="map-container"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title-row">
+            <h3>Share Consented Browser / Smartphone Location</h3>
+          </div>
+          <form id="locationConsentForm" novalidate>
+            <div class="form-group" style="margin-bottom: 0.85rem;">
+              <label for="locPatientId">Select Patient <span class="required">*</span></label>
+              <select id="locPatientId" class="form-control" required></select>
+              <span class="field-error" data-error-for="locPatientId"></span>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0.85rem;">
+              <label style="display:flex; align-items:flex-start; gap:0.5rem; font-weight:500; cursor:pointer;">
+                <input type="checkbox" id="locConsentCheck" style="margin-top:4px;" />
+                <span>I am an authorized user and consent to share the current browser/smartphone coordinates for this patient.</span>
+              </label>
+              <span class="field-error" data-error-for="locConsentCheck"></span>
+            </div>
+
+            <div class="form-actions" style="margin-top:0.5rem; margin-bottom:1rem;">
+              <button type="button" class="btn btn-primary" id="shareBrowserLocBtn">Share My Browser Location</button>
+            </div>
+
+            <details style="font-size:0.86rem; color:var(--text-secondary);">
+              <summary style="cursor:pointer; font-weight:600; color:var(--blue-900);">Enter authorized coordinates manually (if browser geolocation is unavailable)</summary>
+              <div class="form-grid" style="margin-top:0.75rem;">
+                <div class="form-group">
+                  <label for="locManualLat">Latitude</label>
+                  <input type="number" step="0.000001" id="locManualLat" class="form-control" placeholder="e.g., 12.9716" />
+                </div>
+                <div class="form-group">
+                  <label for="locManualLng">Longitude</label>
+                  <input type="number" step="0.000001" id="locManualLng" class="form-control" placeholder="e.g., 77.5946" />
+                </div>
+              </div>
+              <div class="form-actions" style="margin-top:0.65rem;">
+                <button type="submit" class="btn btn-secondary btn-sm">Save Authorized Coordinates</button>
+              </div>
+            </details>
+          </form>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title-row">
+          <h3>Patient Registered Addresses &amp; Live Shared Locations</h3>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Patient</th>
+                <th>Registered Address (Permanent)</th>
+                <th>Live Shared Location (Consented)</th>
+                <th>Location Last Updated</th>
+                <th>Google Maps Links</th>
+              </tr>
+            </thead>
+            <tbody id="locationsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-dialog" style="max-width: 440px;">
+      <div class="modal-header">
+        <h3 id="confirmModalTitle">Confirm Action</h3>
+        <button type="button" class="modal-close" id="closeConfirmModal" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmModalMessage" style="margin-top: 0; color: var(--text-secondary);"></p>
+        <div class="form-actions" style="justify-content: flex-end;">
+          <button type="button" class="btn btn-secondary" id="confirmCancelBtn">Cancel</button>
+          <button type="button" class="btn btn-danger" id="confirmProceedBtn">Confirm</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span><strong>Smart Patient Emergency Monitoring &amp; HMS (Raspberry Pi Pico W)</strong> — Educational Prototype Only</span>
+      <span>Sensor readings are not a medical diagnosis and do not replace emergency services.</span>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="/js/data.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/map.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

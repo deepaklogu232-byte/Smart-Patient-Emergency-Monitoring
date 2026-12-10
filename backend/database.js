@@ -1,5 +1,5 @@
 /**
- * db/database.js
+ * backend/database.js
  * -----------------------------------------------------------------------------
  * SQLite database initialization using configurable persistent DB_PATH,
  * non-destructive schema migration, staff user/session tables, and idempotent
@@ -9,7 +9,7 @@
 
 const crypto = require('node:crypto');
 const { DatabaseSync } = require('node:sqlite');
-const { DB_PATH, INITIAL_ADMIN_USERNAME, INITIAL_ADMIN_PASSWORD } = require('../config/env');
+const { DB_PATH, INITIAL_ADMIN_USERNAME, INITIAL_ADMIN_PASSWORD } = require('./config/env');
 const { loadDemoDataset, clearDemoDataset } = require('./demoData');
 
 const db = new DatabaseSync(DB_PATH);

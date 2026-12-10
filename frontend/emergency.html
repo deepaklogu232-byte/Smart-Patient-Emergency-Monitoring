@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Emergency Alerts — Smart Patient Emergency Monitoring &amp; HMS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body data-page="emergency">
+  <div class="demo-banner" role="note">
+    <strong>College Mini-Project Prototype:</strong> Sensor inputs are <strong>not a medical diagnosis</strong> and do not replace professional medical evaluation or emergency services. Simulation test data is clearly tagged <strong>[SIMULATION MODE]</strong>.
+  </div>
+
+  <header class="site-header">
+    <div class="nav-container">
+      <a class="brand" href="/dashboard.html" aria-label="Smart Patient Emergency Monitoring Home">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">BlueCrest Medical Center</span>
+          <span class="brand-subtitle">Smart Patient Emergency Monitoring (Pico W)</span>
+        </div>
+      </a>
+
+      <button type="button" class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle navigation menu" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 6h18M3 12h18M3 18h18" />
+        </svg>
+        <span>Menu</span>
+      </button>
+
+      <nav class="nav-links" id="mainNav" aria-label="Primary Navigation">
+        <a class="nav-btn" href="/dashboard.html">Dashboard</a>
+        <a class="nav-btn" href="/patients.html">Patients</a>
+        <a class="nav-btn active" href="/emergency.html">Emergency Alerts</a>
+        <a class="nav-btn" href="/location.html">Location Map</a>
+        <a class="nav-btn" href="/dashboard.html#devicesSection">RP2040 Devices</a>
+        <a class="nav-btn is-hidden" id="navStaffBtn" href="/dashboard.html#staffSection">Staff &amp; RBAC</a>
+      </nav>
+
+      <div class="user-bar is-hidden" id="staffUserBar">
+        <span id="currentStaffName" style="font-size:0.86rem; font-weight:600; color:var(--blue-950);"></span>
+        <span class="role-badge" id="currentStaffRole"></span>
+        <button type="button" class="btn btn-secondary btn-sm" id="logoutBtn">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content is-hidden" id="appWorkspace">
+    <!-- ===================================================================
+         MODULE 4: EMERGENCY ALERTS
+         =================================================================== -->
+    <section id="view-alerts" class="view-section active" aria-labelledby="alertsHeading">
+      <div class="section-header">
+        <div>
+          <h2 id="alertsHeading">Emergency Alerts</h2>
+          <p>View incoming Pico W emergency notifications with patient contact, registered address, and acknowledgment controls.</p>
+        </div>
+        <div class="search-group" style="flex:0 1 auto;">
+          <select id="alertStatusFilter" class="form-control" style="max-width: 180px;" aria-label="Filter alerts by status">
+            <option value="">All Statuses</option>
+            <option value="Active">Active</option>
+            <option value="Acknowledged">Acknowledged</option>
+            <option value="Resolved">Resolved</option>
+          </select>
+          <button type="button" class="btn btn-primary btn-sm" id="refreshAlertsBtn">Refresh</button>
+        </div>
+      </div>
+
+      <div id="alertsProminentCards" class="emergency-banner-list"></div>
+
+      <div class="card">
+        <div class="card-title-row">
+          <h3>All Emergency Alerts (SQLite Record)</h3>
+          <span class="contact-label" id="alertsCountLabel">0 alerts</span>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Alert ID</th>
+                <th>Patient</th>
+                <th>Phone &amp; Emergency Contact</th>
+                <th>Registered Address</th>
+                <th>Sensor Info</th>
+                <th>Alert Date &amp; Time</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="alertsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-dialog" style="max-width: 440px;">
+      <div class="modal-header">
+        <h3 id="confirmModalTitle">Confirm Action</h3>
+        <button type="button" class="modal-close" id="closeConfirmModal" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmModalMessage" style="margin-top: 0; color: var(--text-secondary);"></p>
+        <div class="form-actions" style="justify-content: flex-end;">
+          <button type="button" class="btn btn-secondary" id="confirmCancelBtn">Cancel</button>
+          <button type="button" class="btn btn-danger" id="confirmProceedBtn">Confirm</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span><strong>Smart Patient Emergency Monitoring &amp; HMS (Raspberry Pi Pico W)</strong> — Educational Prototype Only</span>
+      <span>Sensor readings are not a medical diagnosis and do not replace emergency services.</span>
+    </div>
+  </footer>
+
+  <script src="/js/data.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

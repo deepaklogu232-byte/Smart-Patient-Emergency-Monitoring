@@ -11,10 +11,10 @@
  */
 
 const express = require('express');
-const { db, getNextPatientId } = require('../db/database');
+const { db, getNextPatientId } = require('../database');
 const { cleanString, validatePatientPayload } = require('../utils/validators');
 const { broadcastEvent } = require('../utils/eventBus');
-const { requireAuth, requireRole } = require('../utils/auth');
+const { requireAuth, requireRole } = require('../middleware/auth');
 
 const router = express.Router();
 router.use(requireAuth);

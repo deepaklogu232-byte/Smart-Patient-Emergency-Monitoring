@@ -10,11 +10,11 @@
  */
 
 const express = require('express');
-const { db, getNextReadingId, getNextAlertId } = require('../db/database');
+const { db, getNextReadingId, getNextAlertId } = require('../database');
 const { cleanString, validateDeviceReadingPayload } = require('../utils/validators');
-const { requireRp2040ApiKey } = require('../utils/apiKeyAuth');
+const { requireRp2040ApiKey } = require('../middleware/apiKeyAuth');
 const { broadcastEvent } = require('../utils/eventBus');
-const { requireAuth, requireRole } = require('../utils/auth');
+const { requireAuth, requireRole } = require('../middleware/auth');
 
 const router = express.Router();
 

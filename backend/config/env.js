@@ -15,7 +15,7 @@ const IS_PRODUCTION = NODE_ENV === 'production';
 const PORT = Number(process.env.PORT) || 3000;
 
 // Persistent SQLite storage path (e.g., /var/data/hospital.db on Render Disk)
-const DEFAULT_DB_PATH = path.join(__dirname, '..', 'db', 'hospital.db');
+const DEFAULT_DB_PATH = path.join(__dirname, '..', 'hospital.db');
 const DB_PATH = path.resolve(process.env.DB_PATH || DEFAULT_DB_PATH);
 
 // Ensure parent directory exists (critical for newly mounted persistent disks)

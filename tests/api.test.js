@@ -32,8 +32,8 @@ process.env.RP2040_API_KEY = testApiKey;
 process.env.SESSION_SECRET = testSessionSecret;
 process.env.ALLOWED_ORIGINS = 'https://allowed-hms.onrender.com';
 
-const app = require('../server');
-const { db } = require('../db/database');
+const app = require('../backend/server');
+const { db } = require('../backend/database');
 
 function extractCookie(setCookieHeader) {
   if (!setCookieHeader) return '';
@@ -63,10 +63,15 @@ async function runTests() {
   const baseUrl = `http://127.0.0.1:${port}`;
 
   try {
-    console.log('1. Testing public /api/health & CORS policy...');
+    console.log('1. Testing public /api/health, frontend HTML pages & CORS policy...');
     const health = await requestJson(baseUrl, '/api/health');
     assert.equal(health.status, 200);
     assert.equal(health.body.status, 'ok');
+
+    for (const pagePath of ['/', '/index.html', '/dashboard.html', '/patients.html', '/emergency.html', '/location.html']) {
+      const pageRes = await fetch(`${baseUrl}${pagePath}`);
+      assert.equal(pageRes.status, 200, `Expected 200 for ${pagePath}`);
+    }
 
     const allowedCors = await requestJson(baseUrl, '/api/health', {
       headers: { Origin: 'https://allowed-hms.onrender.com' }

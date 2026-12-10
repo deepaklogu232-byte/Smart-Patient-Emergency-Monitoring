@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Staff Sign In — Smart Patient Emergency Monitoring &amp; HMS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body data-page="auth">
+  <div class="demo-banner" role="note">
+    <strong>College Mini-Project Prototype:</strong> Sensor inputs are <strong>not a medical diagnosis</strong> and do not replace professional medical evaluation or emergency services. Simulation test data is clearly tagged <strong>[SIMULATION MODE]</strong>.
+  </div>
+
+  <header class="site-header">
+    <div class="nav-container">
+      <a class="brand" href="/index.html" aria-label="Smart Patient Emergency Monitoring Home">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">BlueCrest Medical Center</span>
+          <span class="brand-subtitle">Smart Patient Emergency Monitoring (Pico W)</span>
+        </div>
+      </a>
+    </div>
+  </header>
+
+  <section id="authGateView" class="main-content auth-gate">
+    <div class="auth-card">
+      <div id="setupAdminCard" class="is-hidden">
+        <h2>Initial Administrator Setup</h2>
+        <p>No staff accounts exist in the database yet. Create the primary administrator account to secure your hospital system.</p>
+        <form id="setupAdminForm" novalidate>
+          <div class="form-group" style="margin-bottom:0.85rem;">
+            <label for="setupFullName">Administrator Name <span class="required">*</span></label>
+            <input type="text" id="setupFullName" class="form-control" placeholder="e.g., Dr. System Admin" required />
+            <span class="field-error" data-error-for="setupFullName"></span>
+          </div>
+          <div class="form-group" style="margin-bottom:0.85rem;">
+            <label for="setupUsername">Username <span class="required">*</span></label>
+            <input type="text" id="setupUsername" class="form-control" placeholder="e.g., admin" autocomplete="username" required />
+            <span class="field-error" data-error-for="setupUsername"></span>
+          </div>
+          <div class="form-group" style="margin-bottom:1rem;">
+            <label for="setupPassword">Password (min 8 chars) <span class="required">*</span></label>
+            <input type="password" id="setupPassword" class="form-control" autocomplete="new-password" required />
+            <span class="field-error" data-error-for="setupPassword"></span>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;" id="setupSubmitBtn">Create Admin &amp; Enter Dashboard</button>
+        </form>
+      </div>
+
+      <div id="loginStaffCard">
+        <h2>Staff Sign In</h2>
+        <p>Sign in with your hospital staff credentials. Hardware Pico W devices authenticate separately using an API key.</p>
+        <form id="loginStaffForm" novalidate>
+          <div class="form-group" style="margin-bottom:0.85rem;">
+            <label for="loginUsername">Username <span class="required">*</span></label>
+            <input type="text" id="loginUsername" class="form-control" autocomplete="username" required />
+            <span class="field-error" data-error-for="loginUsername"></span>
+          </div>
+          <div class="form-group" style="margin-bottom:1rem;">
+            <label for="loginPassword">Password <span class="required">*</span></label>
+            <input type="password" id="loginPassword" class="form-control" autocomplete="current-password" required />
+            <span class="field-error" data-error-for="loginPassword"></span>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;" id="loginSubmitBtn">Sign In</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span><strong>Smart Patient Emergency Monitoring &amp; HMS (Raspberry Pi Pico W)</strong> — Educational Prototype Only</span>
+      <span>Sensor readings are not a medical diagnosis and do not replace emergency services.</span>
+    </div>
+  </footer>
+
+  <script src="/js/data.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

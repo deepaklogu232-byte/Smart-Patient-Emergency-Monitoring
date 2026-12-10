@@ -12,14 +12,14 @@
  */
 
 const express = require('express');
-const { db, getNextAppointmentId } = require('../db/database');
+const { db, getNextAppointmentId } = require('../database');
 const {
   cleanString,
   validateAppointmentPayload,
   validateAppointmentStatus
 } = require('../utils/validators');
 const { broadcastEvent } = require('../utils/eventBus');
-const { requireAuth, requireRole } = require('../utils/auth');
+const { requireAuth, requireRole } = require('../middleware/auth');
 
 const router = express.Router();
 router.use(requireAuth);

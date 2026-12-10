@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — Smart Patient Emergency Monitoring &amp; HMS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body data-page="dashboard">
+  <div class="demo-banner" role="note">
+    <strong>College Mini-Project Prototype:</strong> Sensor inputs are <strong>not a medical diagnosis</strong> and do not replace professional medical evaluation or emergency services. Simulation test data is clearly tagged <strong>[SIMULATION MODE]</strong>.
+  </div>
+
+  <header class="site-header">
+    <div class="nav-container">
+      <a class="brand" href="/dashboard.html" aria-label="Smart Patient Emergency Monitoring Home">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">BlueCrest Medical Center</span>
+          <span class="brand-subtitle">Smart Patient Emergency Monitoring (Pico W)</span>
+        </div>
+      </a>
+
+      <button type="button" class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle navigation menu" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 6h18M3 12h18M3 18h18" />
+        </svg>
+        <span>Menu</span>
+      </button>
+
+      <nav class="nav-links" id="mainNav" aria-label="Primary Navigation">
+        <a class="nav-btn active" href="/dashboard.html">Dashboard</a>
+        <a class="nav-btn" href="/patients.html">Patients</a>
+        <a class="nav-btn" href="/emergency.html">Emergency Alerts</a>
+        <a class="nav-btn" href="/location.html">Location Map</a>
+        <a class="nav-btn" href="/dashboard.html#devicesSection">RP2040 Devices</a>
+        <a class="nav-btn is-hidden" id="navStaffBtn" href="/dashboard.html#staffSection">Staff &amp; RBAC</a>
+      </nav>
+
+      <div class="user-bar is-hidden" id="staffUserBar">
+        <span id="currentStaffName" style="font-size:0.86rem; font-weight:600; color:var(--blue-950);"></span>
+        <span class="role-badge" id="currentStaffRole"></span>
+        <button type="button" class="btn btn-secondary btn-sm" id="logoutBtn">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content is-hidden" id="appWorkspace">
+    <!-- ===================================================================
+         MODULE 1: ADMIN DASHBOARD
+         =================================================================== -->
+    <section id="view-dashboard" class="view-section active" aria-labelledby="dashboardHeading">
+      <div class="hero-card" style="padding: 1.8rem 2rem; margin-bottom: 1.5rem;">
+        <div>
+          <span class="hero-badge">Raspberry Pi Pico W + Wi-Fi REST API</span>
+          <h1 id="dashboardHeading" style="font-size: clamp(1.45rem, 2.5vw, 2rem);">Smart Patient Emergency Monitoring &amp; Hospital Management</h1>
+          <p style="margin-bottom: 1rem;">
+            Monitor Raspberry Pi Pico W push-button alerts, optional modular sensors, registered permanent addresses, and consented browser locations in real time.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-white" href="#devicesSection">RP2040 Device Monitor</a>
+            <a class="btn btn-outline-white" href="/patients.html#registerSection">Register Patient</a>
+            <a class="btn btn-outline-white" href="/location.html">Location Management</a>
+          </div>
+        </div>
+        <aside class="hero-highlights">
+          <div class="highlight-item">
+            <span class="highlight-label">Microcontroller</span>
+            <span class="highlight-value">Pico W (RP2040)</span>
+          </div>
+          <div class="highlight-item">
+            <span class="highlight-label">GPS Module</span>
+            <span class="highlight-value">None (Consented Web/Address)</span>
+          </div>
+          <div class="highlight-item">
+            <span class="highlight-label">Live Auto-Refresh</span>
+            <span class="highlight-value" id="heroLiveStatus">Connecting...</span>
+          </div>
+        </aside>
+      </div>
+
+      <div class="section-header" style="margin-bottom: 1rem;">
+        <div>
+          <h2 style="font-size: 1.35rem;">Dashboard Overview</h2>
+        </div>
+        <div style="display:flex; align-items:center; gap:0.55rem; flex-wrap:wrap;">
+          <span class="live-pill" id="dashLivePill">
+            <span class="live-dot"></span>
+            <span id="dashLiveText">Live Auto-Refresh: Connecting...</span>
+          </span>
+          <button type="button" class="btn btn-secondary btn-sm load-demo-btn" id="loadDemoBtn">Load Demo Data</button>
+          <button type="button" class="btn btn-danger btn-sm clear-demo-btn" id="clearDemoBtn">Clear Demo Data</button>
+          <button type="button" class="btn btn-primary btn-sm" id="refreshDashboardBtn">Refresh</button>
+        </div>
+      </div>
+
+      <div id="dashboardEmergencyAlerts" class="emergency-banner-list"></div>
+
+      <div class="grid-3" style="margin-bottom: 1.35rem;">
+        <div class="card kpi-card">
+          <div>
+            <div class="kpi-label">Total Registered Patients</div>
+            <div class="kpi-value" id="kpiTotalPatients">0</div>
+          </div>
+          <div class="kpi-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="card kpi-card kpi-emergency">
+          <div>
+            <div class="kpi-label">Total Emergency Alerts</div>
+            <div class="kpi-value" id="kpiTotalAlerts">0</div>
+          </div>
+          <div class="kpi-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+              <path d="M12 9v4M12 17h.01" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="card kpi-card kpi-completed">
+          <div>
+            <div class="kpi-label">Normal Patient Devices</div>
+            <div class="kpi-value" id="kpiNormalDevices">0</div>
+          </div>
+          <div class="kpi-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+              <path d="m9 11 3 3L22 4" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2 dashboard-panels">
+        <div class="card">
+          <div class="card-title-row">
+            <h3>Recent Emergency Alerts</h3>
+            <a class="btn btn-secondary btn-sm" href="/emergency.html">Manage Alerts</a>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Alert ID</th>
+                  <th>Patient</th>
+                  <th>Date &amp; Time</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="dashboardRecentAlertsTable"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title-row">
+            <h3>Latest Sensor &amp; Device Readings</h3>
+            <a class="btn btn-secondary btn-sm" href="#devicesSection">View Devices</a>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Patient / Device</th>
+                  <th>Type</th>
+                  <th>Sensor Readings</th>
+                  <th>Recorded At</th>
+                </tr>
+              </thead>
+              <tbody id="dashboardLatestReadingsTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 1.35rem;">
+        <div class="card-title-row">
+          <h3>Registered Patient Information Overview</h3>
+          <a class="btn btn-secondary btn-sm" href="/patients.html">Manage All Patients</a>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Patient ID</th>
+                <th>Patient Name</th>
+                <th>Age / Gender</th>
+                <th>Phone &amp; Emergency Contact</th>
+                <th>Registered Address</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="dashboardPatientsOverviewTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         MODULE 3: RP2040 DEVICE MONITORING & SIMULATION MODE
+         =================================================================== -->
+    <section id="devicesSection" class="view-section active" style="margin-top: 2rem;" aria-labelledby="devicesHeading">
+      <div class="section-header">
+        <div>
+          <h2 id="devicesHeading">RP2040 Device Monitoring (Raspberry Pi Pico W)</h2>
+          <p>Monitor linked Pico W Wi-Fi status, heartbeats, optional modular sensors, and emergency push-button state.</p>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="refreshDevicesBtn">Refresh Devices</button>
+      </div>
+
+      <div class="disclaimer-box" role="note">
+        <strong>Hardware &amp; Diagnostic Notice:</strong> Modular sensor readings (if attached) are displayed for prototype monitoring only and <strong>do not provide a medical diagnosis</strong>. No fake real-time readings are generated in the background.
+      </div>
+
+      <div class="card" style="margin-bottom: 1.35rem;">
+        <div class="card-title-row">
+          <h3>Linked Pico W Devices</h3>
+          <span class="contact-label" id="deviceCountLabel">0 devices</span>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Device ID</th>
+                <th>Linked Patient ID</th>
+                <th>Connection Status</th>
+                <th>Wi-Fi Status</th>
+                <th>Modular Sensor Readings</th>
+                <th>Emergency Button</th>
+                <th>Last Communication</th>
+              </tr>
+            </thead>
+            <tbody id="devicesTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title-row">
+          <h3>Simulation Mode (Website Testing Only)</h3>
+          <span class="sim-tag">Simulation Mode</span>
+        </div>
+        <p style="margin-top:0; color:var(--text-secondary); font-size:0.9rem;">
+          Use these explicit test controls to simulate a Pico W Wi-Fi packet when physical hardware is not connected. Simulated packets are permanently tagged <code>is_simulated = 1</code> in SQLite.
+        </p>
+
+        <form id="simDeviceForm" novalidate>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="simPatientId">Patient ID <span class="required">*</span></label>
+              <select id="simPatientId" class="form-control" required></select>
+              <span class="field-error" data-error-for="simPatientId"></span>
+            </div>
+            <div class="form-group">
+              <label for="simDeviceId">Pico W Device ID <span class="required">*</span></label>
+              <input type="text" id="simDeviceId" class="form-control" value="PICO-W-SIM-01" required />
+              <span class="field-error" data-error-for="simDeviceId"></span>
+            </div>
+            <div class="form-group">
+              <label for="simMessageType">Message Type</label>
+              <select id="simMessageType" class="form-control">
+                <option value="heartbeat">Device Heartbeat (Button Released)</option>
+                <option value="reading">Sensor Reading (Modular Sensors)</option>
+                <option value="emergency">Emergency Push Button Pressed</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="simWifiStatus">Wi-Fi Status</label>
+              <select id="simWifiStatus" class="form-control">
+                <option value="Connected">Connected</option>
+                <option value="Weak">Weak</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="simTemp">Optional Temperature (°C)</label>
+              <input type="number" step="0.1" id="simTemp" class="form-control" placeholder="Leave blank if no sensor" />
+              <span class="field-error" data-error-for="simTemp"></span>
+            </div>
+            <div class="form-group">
+              <label for="simHeartRate">Optional Heart Rate (BPM)</label>
+              <input type="number" id="simHeartRate" class="form-control" placeholder="Leave blank if no sensor" />
+              <span class="field-error" data-error-for="simHeartRate"></span>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="simSendBtn">Send Simulated Packet</button>
+            <button type="button" class="btn btn-secondary" id="simHeartbeatBtn">Test Heartbeat (No Sensors)</button>
+            <button type="button" class="btn btn-danger" id="simEmergencyBtn">Simulate Emergency Button Press</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         STAFF & ROLE-BASED ACCESS CONTROL (ADMIN ONLY)
+         =================================================================== -->
+    <section id="staffSection" class="view-section is-hidden" style="margin-top: 2rem;" aria-labelledby="staffHeading">
+      <div class="section-header">
+        <div>
+          <h2 id="staffHeading">Staff Accounts &amp; Role-Based Access Control</h2>
+          <p>Create and manage hospital staff roles (Admin, Doctor, Nurse). Pico W devices use separate API-key authentication.</p>
+        </div>
+      </div>
+
+      <div class="form-layout">
+        <div class="card">
+          <div class="card-title-row">
+            <h3>Staff Directory</h3>
+            <button type="button" class="btn btn-secondary btn-sm" id="refreshStaffBtn">Refresh</button>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Username</th>
+                  <th>Full Name</th>
+                  <th>Role</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="staffUsersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title-row">
+            <h3>Add Staff Account</h3>
+          </div>
+          <form id="createStaffForm" novalidate>
+            <div class="form-group" style="margin-bottom:0.85rem;">
+              <label for="newStaffName">Full Name <span class="required">*</span></label>
+              <input type="text" id="newStaffName" class="form-control" placeholder="e.g., Dr. Elena Vance" required />
+            </div>
+            <div class="form-group" style="margin-bottom:0.85rem;">
+              <label for="newStaffUsername">Username <span class="required">*</span></label>
+              <input type="text" id="newStaffUsername" class="form-control" placeholder="e.g., evance" required />
+            </div>
+            <div class="form-group" style="margin-bottom:0.85rem;">
+              <label for="newStaffRole">Role <span class="required">*</span></label>
+              <select id="newStaffRole" class="form-control" required>
+                <option value="doctor">Doctor (Edit clinical records &amp; alerts)</option>
+                <option value="nurse">Nurse (View, register, acknowledge alerts, location)</option>
+                <option value="admin">Admin (Full access &amp; staff/demo control)</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:1rem;">
+              <label for="newStaffPassword">Initial Password (min 8 chars) <span class="required">*</span></label>
+              <input type="password" id="newStaffPassword" class="form-control" required />
+            </div>
+            <button type="submit" class="btn btn-primary" id="createStaffBtn">Create Staff User</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-dialog" style="max-width: 440px;">
+      <div class="modal-header">
+        <h3 id="confirmModalTitle">Confirm Action</h3>
+        <button type="button" class="modal-close" id="closeConfirmModal" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmModalMessage" style="margin-top: 0; color: var(--text-secondary);"></p>
+        <div class="form-actions" style="justify-content: flex-end;">
+          <button type="button" class="btn btn-secondary" id="confirmCancelBtn">Cancel</button>
+          <button type="button" class="btn btn-danger" id="confirmProceedBtn">Confirm</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span><strong>Smart Patient Emergency Monitoring &amp; HMS (Raspberry Pi Pico W)</strong> — Educational Prototype Only</span>
+      <span>Sensor readings are not a medical diagnosis and do not replace emergency services.</span>
+    </div>
+  </footer>
+
+  <script src="/js/data.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

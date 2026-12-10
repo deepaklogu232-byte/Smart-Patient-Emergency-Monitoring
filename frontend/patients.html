@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Patients &amp; Visits — Smart Patient Emergency Monitoring &amp; HMS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body data-page="patients">
+  <div class="demo-banner" role="note">
+    <strong>College Mini-Project Prototype:</strong> Sensor inputs are <strong>not a medical diagnosis</strong> and do not replace professional medical evaluation or emergency services. Simulation test data is clearly tagged <strong>[SIMULATION MODE]</strong>.
+  </div>
+
+  <header class="site-header">
+    <div class="nav-container">
+      <a class="brand" href="/dashboard.html" aria-label="Smart Patient Emergency Monitoring Home">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">BlueCrest Medical Center</span>
+          <span class="brand-subtitle">Smart Patient Emergency Monitoring (Pico W)</span>
+        </div>
+      </a>
+
+      <button type="button" class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle navigation menu" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 6h18M3 12h18M3 18h18" />
+        </svg>
+        <span>Menu</span>
+      </button>
+
+      <nav class="nav-links" id="mainNav" aria-label="Primary Navigation">
+        <a class="nav-btn" href="/dashboard.html">Dashboard</a>
+        <a class="nav-btn active" href="/patients.html">Patients</a>
+        <a class="nav-btn" href="/emergency.html">Emergency Alerts</a>
+        <a class="nav-btn" href="/location.html">Location Map</a>
+        <a class="nav-btn" href="/dashboard.html#devicesSection">RP2040 Devices</a>
+        <a class="nav-btn is-hidden" id="navStaffBtn" href="/dashboard.html#staffSection">Staff &amp; RBAC</a>
+      </nav>
+
+      <div class="user-bar is-hidden" id="staffUserBar">
+        <span id="currentStaffName" style="font-size:0.86rem; font-weight:600; color:var(--blue-950);"></span>
+        <span class="role-badge" id="currentStaffRole"></span>
+        <button type="button" class="btn btn-secondary btn-sm" id="logoutBtn">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content is-hidden" id="appWorkspace">
+    <!-- ===================================================================
+         MODULE 2: PATIENT REGISTRATION
+         =================================================================== -->
+    <section id="registerSection" class="view-section active" aria-labelledby="registerHeading">
+      <div class="section-header">
+        <div>
+          <h2 id="registerHeading">Patient Registration</h2>
+          <p>Register patient demographics, emergency contact number, and complete permanent address in SQLite.</p>
+        </div>
+        <a class="btn btn-secondary" href="#patientsDirectorySection">Jump to Patient Directory</a>
+      </div>
+
+      <div class="form-layout">
+        <div class="card">
+          <form id="patientRegisterForm" novalidate>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="regPatientId">Patient ID (Auto-Generated)</label>
+                <input type="text" id="regPatientId" class="form-control" readonly value="Auto-assigned on save" />
+                <span class="field-error"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="regFullName">Patient Name <span class="required">*</span></label>
+                <input type="text" id="regFullName" class="form-control" placeholder="e.g., Jordan Avery (Fictional)" required />
+                <span class="field-error" data-error-for="regFullName"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="regAge">Age <span class="required">*</span></label>
+                <input type="number" id="regAge" class="form-control" min="0" max="120" placeholder="e.g., 28" required />
+                <span class="field-error" data-error-for="regAge"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="regGender">Gender <span class="required">*</span></label>
+                <select id="regGender" class="form-control" required>
+                  <option value="">Select gender</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Other">Other</option>
+                </select>
+                <span class="field-error" data-error-for="regGender"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="regPhone">Phone Number <span class="required">*</span></label>
+                <input type="tel" id="regPhone" class="form-control" placeholder="e.g., +91 98450 12345" required />
+                <span class="field-error" data-error-for="regPhone"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="regEmergencyContact">Emergency Contact Number <span class="required">*</span></label>
+                <input type="tel" id="regEmergencyContact" class="form-control" placeholder="e.g., +91 98450 67890" required />
+                <span class="field-error" data-error-for="regEmergencyContact"></span>
+              </div>
+
+              <div class="form-section-divider">Permanent Address</div>
+
+              <div class="form-group">
+                <label for="regDoorNo">Door Number <span class="required">*</span></label>
+                <input type="text" id="regDoorNo" class="form-control" placeholder="e.g., 42/A" required />
+                <span class="field-error" data-error-for="regDoorNo"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="regStreet">Street Name <span class="required">*</span></label>
+                <input type="text" id="regStreet" class="form-control" placeholder="e.g., 2nd Main Road" required />
+                <span class="field-error" data-error-for="regStreet"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="regArea">Area <span class="required">*</span></label>
+                <input type="text" id="regArea" class="form-control" placeholder="e.g., Indiranagar" required />
+                <span class="field-error" data-error-for="regArea"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="regCity">City <span class="required">*</span></label>
+                <input type="text" id="regCity" class="form-control" placeholder="e.g., Bengaluru" required />
+                <span class="field-error" data-error-for="regCity"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="regDistrict">District <span class="required">*</span></label>
+                <input type="text" id="regDistrict" class="form-control" placeholder="e.g., Bengaluru Urban" required />
+                <span class="field-error" data-error-for="regDistrict"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="regState">State <span class="required">*</span></label>
+                <input type="text" id="regState" class="form-control" placeholder="e.g., Karnataka" required />
+                <span class="field-error" data-error-for="regState"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="regPinCode">PIN Code <span class="required">*</span></label>
+                <input type="text" id="regPinCode" class="form-control" placeholder="e.g., 560038" required />
+                <span class="field-error" data-error-for="regPinCode"></span>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="regSubmitBtn">Register Patient</button>
+              <button type="reset" class="btn btn-secondary" id="regResetBtn">Clear Form</button>
+            </div>
+
+            <div class="confirmation-banner" id="regSuccessBanner" role="status"></div>
+          </form>
+        </div>
+
+        <aside class="helper-box">
+          <h3>Registration Notes</h3>
+          <p>
+            No GPS module is assumed; the permanent address collected here serves as the patient's primary <strong>Registered Address</strong>.
+          </p>
+          <div>
+            <span class="contact-label">Next Patient ID</span>
+            <div><span class="id-preview-pill" id="nextPatientIdPreview">PT-1001</span></div>
+          </div>
+          <ul class="about-list">
+            <li><span class="check-dot">1</span><span>Use fictional names, phone numbers, and addresses for demonstration.</span></li>
+            <li><span class="check-dot">2</span><span>Configure the generated Patient ID inside <code>hardware/pico_w.py</code> to link a Pico W device.</span></li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         PATIENTS MANAGEMENT & HOSPITAL APPOINTMENTS
+         =================================================================== -->
+    <section id="patientsDirectorySection" class="view-section active" style="margin-top: 2rem;" aria-labelledby="patientsHeading">
+      <div class="section-header">
+        <div>
+          <h2 id="patientsHeading">Patients &amp; Hospital Management</h2>
+          <p>Search by patient name or ID, edit/delete records, and manage demo data or appointments.</p>
+        </div>
+        <div style="display:flex; gap:0.55rem; flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary btn-sm load-demo-btn" id="patientsLoadDemoBtn">Load Demo Data</button>
+          <button type="button" class="btn btn-danger btn-sm clear-demo-btn" id="patientsClearDemoBtn">Clear Demo Data</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom: 1.5rem;">
+        <div class="toolbar">
+          <form class="search-group" id="patientSearchForm">
+            <input type="search" id="patientSearchInput" class="form-control search-input" placeholder="Search by Patient Name or Patient ID (e.g. PT-1001)..." />
+            <button type="submit" class="btn btn-primary">Search</button>
+            <button type="button" class="btn btn-secondary" id="clearPatientSearchBtn">Clear</button>
+          </form>
+          <span class="contact-label" id="patientCountLabel">0 records</span>
+        </div>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Patient ID</th>
+                <th>Name / Age / Gender</th>
+                <th>Phone &amp; Emergency Contact</th>
+                <th>Registered Address</th>
+                <th>Device Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="patientsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title-row">
+          <h3>Hospital Appointments</h3>
+          <button type="button" class="btn btn-secondary btn-sm" id="toggleBookApptBtn">+ Book Appointment</button>
+        </div>
+
+        <form id="appointmentBookForm" style="display:none; margin-bottom:1.25rem; padding:1rem; background:var(--blue-50); border-radius:var(--radius-sm);" novalidate>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="bookPatientSelect">Patient <span class="required">*</span></label>
+              <select id="bookPatientSelect" class="form-control" required></select>
+            </div>
+            <div class="form-group">
+              <label for="bookDepartment">Department <span class="required">*</span></label>
+              <select id="bookDepartment" class="form-control" required></select>
+            </div>
+            <div class="form-group">
+              <label for="bookDoctor">Doctor <span class="required">*</span></label>
+              <select id="bookDoctor" class="form-control" required></select>
+            </div>
+            <div class="form-group">
+              <label for="bookDate">Appointment Date <span class="required">*</span></label>
+              <input type="date" id="bookDate" class="form-control" required />
+            </div>
+            <div class="form-group full-width">
+              <label for="bookReason">Reason <span class="required">*</span></label>
+              <input type="text" id="bookReason" class="form-control" placeholder="Consultation reason..." required />
+            </div>
+          </div>
+          <div class="form-actions" style="margin-top:0.75rem;">
+            <button type="submit" class="btn btn-primary btn-sm">Confirm Appointment</button>
+          </div>
+        </form>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Appt ID</th>
+                <th>Patient</th>
+                <th>Department / Doctor</th>
+                <th>Date</th>
+                <th>Reason</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="appointmentsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         MODULE 6: PATIENT HISTORY
+         =================================================================== -->
+    <section id="historySection" class="view-section active" style="margin-top: 2rem;" aria-labelledby="historyHeading">
+      <div class="section-header">
+        <div>
+          <h2 id="historyHeading">Patient History</h2>
+          <p>Review patient details, previous sensor readings, and past emergency alerts with status and timestamps.</p>
+        </div>
+        <div class="search-group" style="flex:0 1 auto;">
+          <select id="historyPatientSelect" class="form-control" style="min-width: 260px;" aria-label="Select patient for history"></select>
+          <button type="button" class="btn btn-primary btn-sm" id="loadHistoryBtn">Load History</button>
+        </div>
+      </div>
+
+      <div id="patientHistoryContainer">
+        <div class="card empty-state">Select a patient to view their complete emergency and sensor history.</div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="editPatientModal" role="dialog" aria-modal="true" aria-labelledby="editPatientModalTitle">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h3 id="editPatientModalTitle">Edit Patient Record</h3>
+        <button type="button" class="modal-close" id="closeEditPatientModal" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="editPatientForm" novalidate>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="editPatientId">Patient ID</label>
+              <input type="text" id="editPatientId" class="form-control" readonly />
+            </div>
+            <div class="form-group">
+              <label for="editFullName">Patient Name <span class="required">*</span></label>
+              <input type="text" id="editFullName" class="form-control" required />
+              <span class="field-error" data-error-for="editFullName"></span>
+            </div>
+            <div class="form-group">
+              <label for="editAge">Age <span class="required">*</span></label>
+              <input type="number" id="editAge" class="form-control" min="0" max="120" required />
+              <span class="field-error" data-error-for="editAge"></span>
+            </div>
+            <div class="form-group">
+              <label for="editGender">Gender <span class="required">*</span></label>
+              <select id="editGender" class="form-control" required>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+              </select>
+              <span class="field-error" data-error-for="editGender"></span>
+            </div>
+            <div class="form-group">
+              <label for="editPhone">Phone <span class="required">*</span></label>
+              <input type="tel" id="editPhone" class="form-control" required />
+              <span class="field-error" data-error-for="editPhone"></span>
+            </div>
+            <div class="form-group">
+              <label for="editEmergencyContact">Emergency Contact <span class="required">*</span></label>
+              <input type="tel" id="editEmergencyContact" class="form-control" required />
+              <span class="field-error" data-error-for="editEmergencyContact"></span>
+            </div>
+
+            <div class="form-section-divider">Permanent Address</div>
+            <div class="form-group">
+              <label for="editDoorNo">Door No <span class="required">*</span></label>
+              <input type="text" id="editDoorNo" class="form-control" required />
+              <span class="field-error" data-error-for="editDoorNo"></span>
+            </div>
+            <div class="form-group">
+              <label for="editStreet">Street Name <span class="required">*</span></label>
+              <input type="text" id="editStreet" class="form-control" required />
+              <span class="field-error" data-error-for="editStreet"></span>
+            </div>
+            <div class="form-group">
+              <label for="editArea">Area <span class="required">*</span></label>
+              <input type="text" id="editArea" class="form-control" required />
+              <span class="field-error" data-error-for="editArea"></span>
+            </div>
+            <div class="form-group">
+              <label for="editCity">City <span class="required">*</span></label>
+              <input type="text" id="editCity" class="form-control" required />
+              <span class="field-error" data-error-for="editCity"></span>
+            </div>
+            <div class="form-group">
+              <label for="editDistrict">District <span class="required">*</span></label>
+              <input type="text" id="editDistrict" class="form-control" required />
+              <span class="field-error" data-error-for="editDistrict"></span>
+            </div>
+            <div class="form-group">
+              <label for="editState">State <span class="required">*</span></label>
+              <input type="text" id="editState" class="form-control" required />
+              <span class="field-error" data-error-for="editState"></span>
+            </div>
+            <div class="form-group">
+              <label for="editPinCode">PIN Code <span class="required">*</span></label>
+              <input type="text" id="editPinCode" class="form-control" required />
+              <span class="field-error" data-error-for="editPinCode"></span>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="saveEditPatientBtn">Save Changes</button>
+            <button type="button" class="btn btn-secondary" id="cancelEditPatientBtn">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="editAppointmentModal" role="dialog" aria-modal="true" aria-labelledby="editAppointmentModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="editAppointmentModalTitle">Edit Appointment</h3>
+        <button type="button" class="modal-close" id="closeEditApptModal" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="editAppointmentForm" novalidate>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="editApptId">Appointment ID</label>
+              <input type="text" id="editApptId" class="form-control" readonly />
+            </div>
+            <div class="form-group">
+              <label for="editApptPatient">Patient</label>
+              <input type="text" id="editApptPatient" class="form-control" readonly />
+            </div>
+            <div class="form-group">
+              <label for="editApptDept">Department <span class="required">*</span></label>
+              <select id="editApptDept" class="form-control" required></select>
+            </div>
+            <div class="form-group">
+              <label for="editApptDoctor">Doctor <span class="required">*</span></label>
+              <select id="editApptDoctor" class="form-control" required></select>
+            </div>
+            <div class="form-group">
+              <label for="editApptDate">Date <span class="required">*</span></label>
+              <input type="date" id="editApptDate" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label for="editApptStatus">Status <span class="required">*</span></label>
+              <select id="editApptStatus" class="form-control" required>
+                <option value="Pending">Pending</option>
+                <option value="Confirmed">Confirmed</option>
+                <option value="Completed">Completed</option>
+                <option value="Cancelled">Cancelled</option>
+              </select>
+            </div>
+            <div class="form-group full-width">
+              <label for="editApptReason">Reason <span class="required">*</span></label>
+              <textarea id="editApptReason" class="form-control" rows="2" required></textarea>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="saveEditApptBtn">Save Appointment</button>
+            <button type="button" class="btn btn-secondary" id="cancelEditApptBtn">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-dialog" style="max-width: 440px;">
+      <div class="modal-header">
+        <h3 id="confirmModalTitle">Confirm Action</h3>
+        <button type="button" class="modal-close" id="closeConfirmModal" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmModalMessage" style="margin-top: 0; color: var(--text-secondary);"></p>
+        <div class="form-actions" style="justify-content: flex-end;">
+          <button type="button" class="btn btn-secondary" id="confirmCancelBtn">Cancel</button>
+          <button type="button" class="btn btn-danger" id="confirmProceedBtn">Confirm</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span><strong>Smart Patient Emergency Monitoring &amp; HMS (Raspberry Pi Pico W)</strong> — Educational Prototype Only</span>
+      <span>Sensor readings are not a medical diagnosis and do not replace emergency services.</span>
+    </div>
+  </footer>
+
+  <script src="/js/data.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/map.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

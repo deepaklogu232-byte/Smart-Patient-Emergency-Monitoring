@@ -10,10 +10,10 @@
 const path = require('node:path');
 const express = require('express');
 const { PORT, NODE_ENV, IS_PRODUCTION } = require('./config/env');
-const { db, initializeDatabase } = require('./db/database');
+const { db, initializeDatabase } = require('./database');
 const { registerSseClient } = require('./utils/eventBus');
-const { requireAuth } = require('./utils/auth');
-const { securityHeaders, createCorsMiddleware, createRateLimiter } = require('./utils/security');
+const { requireAuth } = require('./middleware/auth');
+const { securityHeaders, createCorsMiddleware, createRateLimiter } = require('./middleware/security');
 
 const authRouter = require('./routes/auth');
 const patientsRouter = require('./routes/patients');
@@ -42,7 +42,8 @@ app.use(express.json({ limit: '256kb' }));
 app.use(express.urlencoded({ extended: true, limit: '256kb' }));
 
 // Serve static frontend files
-app.use(express.static(path.join(__dirname, 'public')));
+const FRONTEND_DIR = path.join(__dirname, '..', 'frontend');
+app.use(express.static(FRONTEND_DIR));
 
 // Public health check for cloud load balancers (Render)
 app.get('/api/health', (req, res) => {
@@ -97,9 +98,15 @@ app.use('/api', (req, res) => {
   });
 });
 
-// Frontend SPA fallback
+// Clean multi-page HTML routes & fallback
+for (const page of ['dashboard', 'patients', 'emergency', 'location']) {
+  app.get(`/${page}`, (req, res) => {
+    res.sendFile(path.join(FRONTEND_DIR, `${page}.html`));
+  });
+}
+
 app.get('/{*splat}', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+  res.sendFile(path.join(FRONTEND_DIR, 'index.html'));
 });
 
 // Production error-handling middleware (no stack-trace leakage in production)
