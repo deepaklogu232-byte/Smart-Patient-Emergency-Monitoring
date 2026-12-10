@@ -1,0 +1,27 @@
+{
+  "name": "smart-patient-emergency-monitoring-hms",
+  "version": "2.0.0",
+  "description": "Smart Patient Emergency Monitoring and Hospital Management System using Raspberry Pi Pico W, Node.js, Express, and SQLite.",
+  "main": "server.js",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node tests/api.test.js"
+  },
+  "keywords": [
+    "hospital-management-system",
+    "raspberry-pi-pico-w",
+    "rp2040",
+    "express",
+    "sqlite",
+    "rest-api"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2"
+  }
+}

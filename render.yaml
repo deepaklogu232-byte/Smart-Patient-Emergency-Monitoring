@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: smart-patient-monitoring-hms
+    runtime: node
+    plan: starter
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    disk:
+      name: hms-sqlite-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DB_PATH
+        value: /var/data/hospital.db
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: RP2040_API_KEY
+        generateValue: true
+      - key: ALLOWED_ORIGINS
+        value: https://smart-patient-monitoring-hms.onrender.com
